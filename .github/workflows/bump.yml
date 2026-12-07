@@ -12,8 +12,8 @@ on:
         required: true
         type: string
     secrets:
-      tap-token:
-        description: A token that can push to yagipass/homebrew-tap.
+      HOMEBREW_TAP_TOKEN:
+        description: A token that can push to yagipass/homebrew-tap. Keep it in the caller's Homebrew environment, which only main may use, and pass it by this name.
         required: true
 
 permissions: {}
@@ -25,6 +25,7 @@ defaults:
 jobs:
   bump:
     runs-on: ubuntu-latest
+    environment: Homebrew
     permissions:
       contents: read
     steps:
@@ -37,7 +38,7 @@ jobs:
             jq -r --arg prefix "$FORMULA-" \
               '.assets[] | select((.name | startswith($prefix)) and (.name | endswith(".sha256") | not)) | "\(.name) \(.digest | ltrimstr("sha256:"))"' > digests
       - env:
-          GH_TOKEN: ${{ secrets.tap-token }}
+          GH_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
           FORMULA: ${{ inputs.formula }}
           TAG: ${{ inputs.tag }}
         run: |
